@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCQ Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Scan-line intro overlay ───────────────────────────────────── -->
+  <div id="scan-overlay" aria-hidden="true">
+    <div id="scan-line"></div>
+  </div>
+
+  <!-- ── Type-selection modal ──────────────────────────────────────── -->
+  <div class="modal-overlay" id="type-modal" role="presentation">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+      <div class="modal-hd">
+        <h2 id="modal-heading">Choose MCQ Type</h2>
+        <button class="modal-close" id="modal-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="type-grid">
+
+        <button class="type-card" data-type="1" aria-label="Type 1 — 2-column options">
+          <div class="type-badge">Type 1</div>
+          <div class="mini-table" aria-hidden="true">
+            <div class="mt-row full"><span>Question</span></div>
+            <div class="mt-row half"><span>ক)</span><span>খ)</span></div>
+            <div class="mt-row half"><span>গ)</span><span>ঘ)</span></div>
+          </div>
+          <p class="type-desc">2-column options · 3 rows</p>
+        </button>
+
+        <button class="type-card" data-type="2" aria-label="Type 2 — 4-column options">
+          <div class="type-badge">Type 2</div>
+          <div class="mini-table" aria-hidden="true">
+            <div class="mt-row full"><span>Question</span></div>
+            <div class="mt-row quarter"><span>ক)</span><span>খ)</span><span>গ)</span><span>ঘ)</span></div>
+          </div>
+          <p class="type-desc">4 options in a single row</p>
+        </button>
+
+        <button class="type-card" data-type="3" aria-label="Type 3 — Statements + 4-column">
+          <div class="type-badge">Type 3</div>
+          <div class="mini-table" aria-hidden="true">
+            <div class="mt-row full"><span>Question</span></div>
+            <div class="mt-row full stmt"><span>i)</span></div>
+            <div class="mt-row full stmt"><span>ii)</span></div>
+            <div class="mt-row full stmt"><span>iii)</span></div>
+            <div class="mt-row full empty"></div>
+            <div class="mt-row quarter"><span>ক)</span><span>খ)</span><span>গ)</span><span>ঘ)</span></div>
+          </div>
+          <p class="type-desc">Statements + 4-column options</p>
+        </button>
+
+        <button class="type-card" data-type="4" aria-label="Type 4 — Passage + 4-row options">
+          <div class="type-badge">Type 4</div>
+          <div class="mini-table" aria-hidden="true">
+            <div class="mt-row full"><span>Question</span></div>
+            <div class="mt-row full passage"><span>Passage</span></div>
+            <div class="mt-row full opt-solo"><span>ক)</span></div>
+            <div class="mt-row full opt-solo"><span>খ)</span></div>
+            <div class="mt-row full opt-solo"><span>গ)</span></div>
+            <div class="mt-row full opt-solo"><span>ঘ)</span></div>
+          </div>
+          <p class="type-desc">Passage + 4-row options</p>
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Preview modal ─────────────────────────────────────────────── -->
+  <div class="preview-overlay" id="preview-modal" role="presentation">
+    <div class="preview-box">
+      <div class="preview-hd">
+        <div class="preview-hd-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          Document Preview
+        </div>
+        <button class="preview-close" id="preview-close-btn" aria-label="Close preview">&times;</button>
+      </div>
+      <div class="preview-scroll">
+        <div class="preview-page" id="preview-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main content ──────────────────────────────────────────────── -->
+  <div class="container" id="main-content">
+
+    <header class="page-header">
+      <div class="page-logo" aria-hidden="true">MCQ<span>GEN</span></div>
+      <h1>MCQ Generator</h1>
+      <p class="page-sub">Design professional multiple-choice questions &amp; export to Word</p>
+    </header>
+
+    <!-- Document settings -->
+    <div class="doc-settings">
+      <button class="doc-settings-hd" id="doc-settings-toggle"
+              aria-expanded="true" aria-controls="doc-settings-body">
+        <span class="doc-settings-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06
+                     a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09
+                     A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83
+                     l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09
+                     A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83
+                     l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09
+                     a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83
+                     l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09
+                     a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Document Settings
+        </span>
+        <span class="ds-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="doc-settings-body" id="doc-settings-body">
+        <div class="global-set-row">
+          <div class="gset-item">
+            <label for="g-font">Font</label>
+            <select id="g-font" onchange="applyGlobalFont()">
+              <option value="Kalpurush">Kalpurush</option>
+              <option value="Nirmala UI" selected>Nirmala UI</option>
+              <option value="SutonnyMJ">SutonnyMJ</option>
+              <option value="Vrinda">Vrinda</option>
+              <option value="Shonar Bangla">Shonar Bangla</option>
+              <option value="Siyam Rupali">Siyam Rupali</option>
+            </select>
+          </div>
+          <div class="gset-item">
+            <label for="g-font-size">Size</label>
+            <div class="gset-num-wrap">
+              <input type="number" id="g-font-size" class="gset-number"
+                     min="8" max="24" value="11" onchange="applyGlobalFont()">
+              <span class="gset-unit">pt</span>
+            </div>
+          </div>
+        </div>
+        <div class="global-set-row" style="margin-top:.6rem">
+          <div class="gset-item gset-item-filename">
+            <label for="g-filename">File name</label>
+            <input type="text" id="g-filename" class="gset-text"
+                   value="MCQ_Questions" maxlength="80" spellcheck="false"
+                   placeholder="MCQ_Questions">
+            <span class="gset-unit">.docx</span>
+          </div>
+        </div>
+        <p class="font-note">ⓘ Font applies to both the preview and the exported .docx — it must be installed on your computer.</p>
+      </div>
+    </div>
+
+    <!-- MCQ list -->
+    <div id="mcq-list" role="list" aria-label="MCQ blocks"></div>
+
+    <!-- Add MCQ bar — always below the last MCQ -->
+    <div class="add-bar">
+      <div class="add-line" aria-hidden="true"></div>
+      <button class="btn-add" id="btn-add" aria-label="Add a new MCQ">
+        <span class="add-icon" aria-hidden="true">+</span>
+        Add MCQ
+      </button>
+      <button class="btn-add btn-add-info" id="btn-add-info" aria-label="Add a custom row section">
+        <span class="add-icon" aria-hidden="true">+</span>
+        Custom Row
+      </button>
+      <div class="add-line" aria-hidden="true"></div>
+    </div>
+
+    <!-- Generate + Preview bar -->
+    <div class="gen-bar" id="gen-bar" style="display:none">
+      <button class="btn btn-success btn-lg" id="btn-gen">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Generate &amp; Download DOCX
+      </button>
+      <button class="btn btn-preview btn-lg" id="btn-preview">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        Preview
+      </button>
+      <span class="gen-count" id="gen-count"></span>
+    </div>
+
+    <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  </div><!-- /.container -->
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
